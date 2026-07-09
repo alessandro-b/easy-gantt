@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Gantt — Hi-fi (Variant A)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="hifi-styles.css" />
+<style>
+  body { margin: 0; background: #f4f4f6; font-family: 'Inter', system-ui, sans-serif; }
+</style>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="designcanvas.jsx"></script>
+<script type="text/babel" src="tweakspanel.jsx"></script>
+<script type="text/babel" src="hifi-primitives.jsx"></script>
+<script type="text/babel" src="hifi-gantt.jsx"></script>
+<script type="text/babel" src="hifi-secondary.jsx"></script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "showCritical": false,
+  "density": "compact",
+  "workloadPos": "footer"
+}/*EDITMODE-END*/;
+
+const App = () => {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  return (
+    <>
+      <DesignCanvas
+        title="Gantt — Hi-fi · Variant A"
+        subtitle="Clean modern (Linear/Notion-style) · indigo accent · compact · outline+fill bars"
+      >
+        <DCSection id="default" title="Default state">
+          <DCArtboard id="main" label="Main view — Re-platform 2026" width={1280} height={820}>
+            <HFGantt tweaks={tweaks} />
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="states" title="States">
+          <DCArtboard id="critical" label="Critical path on" width={1280} height={820}>
+            <HFGantt tweaks={{ ...tweaks, showCritical: true }} />
+          </DCArtboard>
+          <DCArtboard id="drag-move" label="Drag · move (shift task)" width={1280} height={820}>
+            <HFGantt tweaks={{ ...tweaks, dragState: 'move' }} />
+          </DCArtboard>
+          <DCArtboard id="drag-resize" label="Drag · resize (extend duration)" width={1280} height={820}>
+            <HFGantt tweaks={{ ...tweaks, dragState: 'resize' }} />
+          </DCArtboard>
+          <DCArtboard id="filter-person" label="Filter by person · Giovanni" width={1280} height={820}>
+            <HFGantt tweaks={{ ...tweaks, personFilter: 'gpi', showCritical: true }} />
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="secondary" title="Secondary screens">
+          <DCArtboard id="task-editor" label="Task editor (slide-over panel)" width={460} height={740}>
+            <HFTaskEditor />
+          </DCArtboard>
+          <DCArtboard id="new-project" label="New project · step 1" width={720} height={580}>
+            <HFNewProject />
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="View">
+          <TweakToggle label="Critical path on" value={tweaks.showCritical} onChange={v => setTweak('showCritical', v)} />
+        </TweakSection>
+        <TweakSection label="Density">
+          <TweakRadio
+            options={[
+              { value: 'compact', label: 'Compact' },
+              { value: 'comfortable', label: 'Comfortable' },
+              { value: 'spacious', label: 'Spacious' },
+            ]}
+            value={tweaks.density}
+            onChange={v => setTweak('density', v)}
+          />
+        </TweakSection>
+        <TweakSection label="Workload position">
+          <TweakRadio
+            options={[
+              { value: 'footer', label: 'Footer' },
+              { value: 'right', label: 'Right' },
+              { value: 'off', label: 'Off' },
+            ]}
+            value={tweaks.workloadPos}
+            onChange={v => setTweak('workloadPos', v)}
+          />
+        </TweakSection>
+      </TweaksPanel>
+    </>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

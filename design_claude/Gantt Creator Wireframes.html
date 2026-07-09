@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<title>Gantt Creator — Wireframes</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Kalam:wght@300;400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="designcanvas.jsx"></script>
+<script type="text/babel" src="tweakspanel.jsx"></script>
+<script type="text/babel" src="primitives.jsx"></script>
+<script type="text/babel" src="variants.jsx"></script>
+
+<script type="text/babel">
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "showCritical": true,
+  "showDeps": true,
+  "dayWidth": 14,
+  "density": "comfortable"
+}/*EDITMODE-END*/;
+
+const App = () => {
+  const [tweaks, setTweak] = useTweaks(TWEAK_DEFAULTS);
+
+  return (
+    <>
+      <DesignCanvas
+        title="Gantt Creator · Wireframes"
+        subtitle="Esplorazione di 4 approcci alla vista principale + flussi secondari · stile sketchy lo-fi"
+      >
+        <DCSection id="overview" title="Intro · scelta del sistema">
+          <DCArtboard id="readme" label="Cosa stai guardando" width={760} height={520}>
+            <ReadmeArtboard />
+          </DCArtboard>
+          <DCArtboard id="legend" label="Legenda visiva" width={420} height={520}>
+            <LegendArtboard />
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="main-views" title="Vista Gantt principale · 4 varianti">
+          <DCArtboard id="variant-a" label="A · Classic split + workload footer" width={1240} height={820}>
+            <VariantA tweaks={tweaks} />
+          </DCArtboard>
+          <DCArtboard id="variant-b" label="B · Outline-first (Notion-style)" width={1240} height={820}>
+            <VariantB tweaks={tweaks} />
+          </DCArtboard>
+          <DCArtboard id="variant-c" label="C · Vista per settimane (kanban temporale)" width={1240} height={820}>
+            <VariantC tweaks={tweaks} />
+          </DCArtboard>
+          <DCArtboard id="variant-d" label="D · Vista risorse (people-first)" width={1240} height={820}>
+            <VariantD tweaks={tweaks} />
+          </DCArtboard>
+        </DCSection>
+
+        <DCSection id="secondary" title="Flussi secondari">
+          <DCArtboard id="task-editor" label="Editor task (slide-over)" width={520} height={680}>
+            <TaskEditor />
+          </DCArtboard>
+          <DCArtboard id="new-project" label="Nuovo progetto · onboarding" width={760} height={580}>
+            <NewProjectFlow />
+          </DCArtboard>
+          <DCArtboard id="baseline" label="Baseline · piano vs realtà" width={760} height={500}>
+            <BaselineCompare />
+          </DCArtboard>
+          <DCArtboard id="critical-path" label="Critical path panel" width={320} height={520}>
+            <CriticalPathBadge />
+          </DCArtboard>
+        </DCSection>
+      </DesignCanvas>
+
+      <TweaksPanel title="Tweaks">
+        <TweakSection label="Visualizzazione Gantt">
+          <TweakToggle label="Mostra critical path" value={tweaks.showCritical} onChange={v => setTweak('showCritical', v)} />
+          <TweakToggle label="Mostra frecce dipendenze" value={tweaks.showDeps} onChange={v => setTweak('showDeps', v)} />
+          <TweakSlider label="Larghezza giorno (px)" min={14} max={32} step={2} value={tweaks.dayWidth} onChange={v => setTweak('dayWidth', v)} />
+        </TweakSection>
+        <TweakSection label="Densità">
+          <TweakRadio
+            options={[{ value: 'compact', label: 'Compact' }, { value: 'comfortable', label: 'Comfortable' }]}
+            value={tweaks.density}
+            onChange={v => setTweak('density', v)}
+          />
+        </TweakSection>
+      </TweaksPanel>
+    </>
+  );
+};
+
+const ReadmeArtboard = () => (
+  <div style={{ width: 760, height: 520, padding: 32, fontFamily: 'Kalam, cursive', background: 'var(--paper)', display: 'flex', flexDirection: 'column', gap: 14, overflow: 'hidden' }}>
+    <div className="wf-title" style={{ fontSize: 38 }}><span className="wf-underline">Gantt Creator</span> — wireframes</div>
+    <div style={{ fontSize: 14, color: 'var(--ink-2)', maxWidth: 560 }}>
+      4 modi diversi di guardare lo stesso piano. L'idea è esplorare la struttura prima di committare. Scegli (o mescola) quello che ti convince di più.
+    </div>
+
+    <Squiggle style={{ width: 200, marginTop: 4 }} />
+
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 4 }}>
+      <Sticky rotate={-1.5}>
+        <b>A · Classic split.</b> Spreadsheet a sinistra, timeline a destra, carico settimanale come footer fisso. <b>Lente: il piano nel suo insieme.</b>
+      </Sticky>
+      <Sticky rotate={1} style={{ background: '#cde0f4' }}>
+        <b>B · Outline first.</b> La gerarchia WBS è la star, mini-gantt come supporto laterale. <b>Lente: capire come è strutturato.</b>
+      </Sticky>
+      <Sticky rotate={1.5} style={{ background: '#d9e8c8' }}>
+        <b>C · Per settimane.</b> Kanban temporale: ogni settimana è una colonna con i task previsti. <b>Lente: cosa succede quando.</b>
+      </Sticky>
+      <Sticky rotate={-1} style={{ background: '#f4d9c8' }}>
+        <b>D · Per risorse.</b> Persone come righe, heatmap del carico, task come bar sotto. <b>Lente: chi è impegnato in cosa.</b>
+      </Sticky>
+    </div>
+
+    <div style={{ marginTop: 'auto', fontSize: 12, color: 'var(--ink-2)' }}>
+      ↑ usa il pannello <b>Tweaks</b> per togglare critical path, dipendenze e zoom. Doppio click su un artboard per fullscreen, drag per riordinare.
+    </div>
+  </div>
+);
+
+const LegendArtboard = () => (
+  <div style={{ width: 420, height: 520, padding: 24, fontFamily: 'Kalam, cursive', background: 'var(--paper)', overflow: 'hidden' }}>
+    <div className="wf-title" style={{ fontSize: 24, marginBottom: 12 }}>Legenda</div>
+
+    <Lbl>Stati barre task</Lbl>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+      <div className="wf-bar" style={{ width: '90%' }}>2.1 Wireframes <span style={{ marginLeft: 'auto', fontSize: 10 }}>in progress</span></div>
+      <div className="wf-bar crit" style={{ width: '90%' }}>3.1 Backend core <span style={{ marginLeft: 'auto', fontSize: 10 }}>critical path</span></div>
+      <div className="wf-bar done" style={{ width: '90%' }}>1.1 Kickoff <span style={{ marginLeft: 'auto', fontSize: 10 }}>done</span></div>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span className="wf-milestone" /> <span style={{ fontSize: 12 }}>milestone (durata 0)</span>
+      </div>
+    </div>
+
+    <Lbl>Carico settimanale</Lbl>
+    <div style={{ display: 'flex', gap: 4, marginBottom: 14 }}>
+      <div style={{ flex: 1, height: 30, background: 'var(--ok)', border: '1px solid var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>≤80%</div>
+      <div style={{ flex: 1, height: 30, background: 'var(--warn)', border: '1px solid var(--ink)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>80–100%</div>
+      <div style={{ flex: 1, height: 30, background: 'var(--crit)', border: '1px solid var(--ink)', color: 'var(--paper)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11 }}>&gt;100%</div>
+    </div>
+
+    <Lbl>Dipendenze</Lbl>
+    <svg width="100%" height="60" style={{ marginBottom: 14 }}>
+      <defs>
+        <marker id="lah" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L 5 3 L 0 6 z" fill="#1a1a1a" /></marker>
+        <marker id="lah-c" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L 5 3 L 0 6 z" fill="#c4453a" /></marker>
+      </defs>
+      <rect x="10" y="10" width="80" height="14" fill="#f0efe8" stroke="#1a1a1a" />
+      <rect x="180" y="34" width="80" height="14" fill="#f0efe8" stroke="#1a1a1a" />
+      <path d="M 90 17 L 100 17 L 100 41 L 178 41" stroke="#8a8a8a" strokeDasharray="3 2" fill="none" markerEnd="url(#lah)" />
+      <text x="105" y="30" fontSize="10" fontFamily="Kalam">FS · normale</text>
+
+      <rect x="280" y="10" width="80" height="14" fill="#fce8e5" stroke="#c4453a" strokeWidth="2" />
+      <text x="280" y="46" fontSize="10" fontFamily="Kalam" fill="#c4453a">FS · critica</text>
+    </svg>
+
+    <Lbl>Persone</Lbl>
+    <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginBottom: 14 }}>
+      {DEMO_PEOPLE.slice(0, 5).map(p => (
+        <div key={p.id} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+          <Avatar initials={p.initials.slice(0, 2)} color={p.color} />
+        </div>
+      ))}
+      <span style={{ fontSize: 11, color: 'var(--ink-2)' }}>iniziali · colore = team</span>
+    </div>
+
+    <Lbl>Linea OGGI</Lbl>
+    <div style={{ position: 'relative', height: 26, background: 'var(--paper-2)', border: '1px solid var(--ink)' }}>
+      <div style={{ position: 'absolute', left: '40%', top: 0, bottom: 0, borderLeft: '2px dashed var(--crit)' }} />
+      <span style={{ position: 'absolute', left: 'calc(40% + 6px)', top: 4, fontSize: 10, color: 'var(--crit)', fontWeight: 700 }}>OGGI</span>
+    </div>
+  </div>
+);
+
+const Lbl = ({ children }) => (
+  <div style={{ fontSize: 10, fontWeight: 700, color: 'var(--ink-3)', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4, marginTop: 8 }}>{children}</div>
+);
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

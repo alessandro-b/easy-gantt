@@ -1,0 +1,25 @@
+:root {
+  --ink: #1a1a1a; --ink-2: #4a4a4a; --ink-3: #8a8a8a;
+  --paper: #fafaf7; --paper-2: #f0efe8; --paper-3: #e6e4d9;
+  --accent: #d97757; --accent-soft: #f4c9b8;
+  --crit: #c4453a; --warn: #e0a040; --ok: #6b9b5a;
+}
+body { margin: 0; font-family: 'Kalam', cursive; background: var(--paper); color: var(--ink); }
+.wf-title { font-family: 'Caveat', cursive; font-weight: 700; }
+.wf-box { border: 1.5px solid var(--ink); background: var(--paper); border-radius: 6px; }
+.wf-box-rough { border: 1.5px solid var(--ink); background: var(--paper); border-radius: 8px 7px 9px 6px / 7px 8px 6px 9px; }
+.wf-bar { background: var(--paper-2); border: 1.25px solid var(--ink); border-radius: 4px; height: 22px; position: relative; display: flex; align-items: center; padding: 0 8px; font-size: 12px; color: var(--ink); white-space: nowrap; overflow: hidden; }
+.wf-bar.crit { border-color: var(--crit); border-width: 2px; background: #fce8e5; }
+.wf-bar.done { background: var(--paper-3); color: var(--ink-3); }
+.wf-milestone { width: 16px; height: 16px; background: var(--ink); transform: rotate(45deg); display: inline-block; }
+.wf-underline { position: relative; display: inline-block; }
+.wf-underline::after { content: ''; position: absolute; left: -2px; right: -2px; bottom: -4px; height: 4px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 4' preserveAspectRatio='none'><path d='M0 2 Q 25 0 50 2 T 100 2' stroke='%231a1a1a' fill='none' stroke-width='1.5'/></svg>") no-repeat; background-size: 100% 100%; }
+.wf-btn { font-family: 'Kalam', cursive; font-size: 14px; border: 1.5px solid var(--ink); background: var(--paper); padding: 4px 12px; border-radius: 6px 8px 6px 8px; cursor: pointer; color: var(--ink); }
+.wf-btn:hover { background: var(--paper-2); }
+.wf-btn.primary { background: var(--ink); color: var(--paper); }
+.wf-btn.accent { background: var(--accent); color: var(--paper); border-color: var(--ink); }
+.wf-input { font-family: 'Kalam', cursive; font-size: 14px; border: none; border-bottom: 1.5px solid var(--ink); background: transparent; padding: 2px 4px; color: var(--ink); }
+.wf-chip { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1.25px solid var(--ink); border-radius: 10px; font-size: 11px; background: var(--paper); }
+.wf-avatar { width: 22px; height: 22px; border-radius: 50%; border: 1.25px solid var(--ink); background: var(--paper-2); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; font-family: 'Kalam', cursive; }
+.wf-sticky { background: #fff8c5; border: 1.25px solid var(--ink); padding: 8px 10px; font-size: 12px; font-family: 'Kalam', cursive; transform: rotate(-1deg); box-shadow: 2px 3px 0 rgba(0,0,0,0.1); }
+.wf-squiggle { height: 8px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 8' preserveAspectRatio='none'><path d='M0 4 Q 5 0 10 4 T 20 4 T 30 4 T 40 4 T 50 4 T 60 4 T 70 4 T 80 4 T 90 4 T 100 4' stroke='%231a1a1a' fill='none' stroke-width='1.25'/></svg>") repeat-x; background-size: 50px 8px; }

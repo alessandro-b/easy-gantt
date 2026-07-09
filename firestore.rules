@@ -1,0 +1,99 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper: is the requester an authenticated member of the org?
+    function isMember(orgId) {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid));
+    }
+
+    function memberRole(orgId) {
+      return get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.role;
+    }
+
+    function isOwner(orgId) {
+      return isMember(orgId) && memberRole(orgId) == 'owner';
+    }
+
+    function canEdit(orgId) {
+      return isMember(orgId) && memberRole(orgId) in ['owner', 'editor'];
+    }
+
+    // ─── User profile ──────────────────────────────────────
+    // Users own their profile doc; nobody else can touch it.
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // Legacy single-tenant data (pre-org migration). Read-only by owner so
+      // the bootstrap can copy it into the first org. New writes are blocked.
+      match /data/{docId} {
+        allow read: if request.auth != null && request.auth.uid == uid;
+        allow write: if false;
+      }
+    }
+
+    // ─── Organizations ─────────────────────────────────────
+    match /organizations/{orgId} {
+      // Anyone authenticated may create a new org as long as they put
+      // themselves as owner (their bootstrap flow). After creation, only
+      // members can read; only owners can update / delete.
+      allow create: if request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid;
+      allow read: if isMember(orgId);
+      allow update, delete: if isOwner(orgId);
+
+      match /data/{docId} {
+        allow read: if isMember(orgId);
+        allow write: if canEdit(orgId);
+      }
+
+      match /members/{memberUid} {
+        // Members can read the member list. Users can also read their own
+        // (yet-to-be-created) member doc so the client can detect whether it
+        // already exists during bootstrap/repair flows.
+        allow read: if isMember(orgId)
+          || (request.auth != null && memberUid == request.auth.uid);
+        // Two creation paths:
+        //  1. Org bootstrap: the owner adds themselves as 'owner'.
+        //  2. Invite acceptance: the client passes `inviteId` on the doc; we
+        //     verify the invite exists and matches this org + the user's
+        //     declared email (which must be lowercase).
+        allow create: if request.auth != null
+          && memberUid == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && (
+            (
+              request.resource.data.role == 'owner'
+              && get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerUid == request.auth.uid
+            ) || (
+              request.resource.data.email == request.resource.data.email.lower()
+              && request.resource.data.inviteId is string
+              && request.resource.data.inviteId == orgId + '_' + request.resource.data.email
+              && exists(/databases/$(database)/documents/invites/$(request.resource.data.inviteId))
+            )
+          );
+        allow update: if isOwner(orgId);
+        // Members can remove themselves; owners can remove anyone.
+        allow delete: if request.auth != null && (
+          request.auth.uid == memberUid || isOwner(orgId)
+        );
+      }
+    }
+
+    // ─── Invites ───────────────────────────────────────────
+    // Owners create invites at the deterministic id `{orgId}_{email}`
+    // so member-creation rules can verify them. Invitees can read and
+    // delete the invite that matches their auth email so they can accept.
+    match /invites/{inviteId} {
+      allow create: if request.auth != null
+        && isOwner(request.resource.data.orgId)
+        && inviteId == request.resource.data.orgId + '_' + request.resource.data.email
+        && request.resource.data.email == request.resource.data.email.lower();
+      allow read, delete: if request.auth != null
+        && resource.data.email == request.auth.token.get('email', '').lower();
+      allow update: if false;
+    }
+  }
+}
